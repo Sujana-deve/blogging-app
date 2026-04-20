@@ -1,0 +1,26 @@
+{% extends 'blog/base.html' %}
+{% block title %}All Posts{% endblock %}
+{% block content %}
+<h1 class="mb-4">📚 Latest Blog Posts</h1>
+<a href="{% url 'post_create' %}" class="btn btn-primary mb-4">Create New Post</a>
+
+<div class="row">
+{% for post in posts %}
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100 shadow-sm">
+            {% if post.image %}
+                <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ post.title }}</h5>
+                <p class="card-text text-muted small">{{ post.created_at|date:"M d, Y • H:i" }} • ❤️ {{ post.likes }}</p>
+                <p class="card-text">{{ post.content|truncatewords:35|linebreaks }}</p>
+                <a href="{% url 'post_detail' post.pk %}" class="btn btn-outline-primary">Read full post →</a>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <p class="text-center">No posts yet. Be the first to write!</p>
+{% endfor %}
+</div>
+{% endblock %}

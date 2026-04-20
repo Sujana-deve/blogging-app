@@ -1,0 +1,37 @@
+{% extends 'blog/base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<h2>My Profile</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        {% if user.profile.profile_picture %}
+            <img src="{{ user.profile.profile_picture.url }}" class="img-fluid rounded-circle mb-3" style="width:200px; height:200px; object-fit:cover;">
+        {% else %}
+            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center mb-3" style="width:200px; height:200px;">
+                <h1 class="text-muted">👤</h1>
+            </div>
+        {% endif %}
+        
+        <h4>{{ user.full_name|default:user.username }}</h4>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Address:</strong> {{ user.address|default:"Not provided" }}</p>
+    </div>
+
+    <div class="col-md-8">
+        <h4>Update Profile</h4>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<hr>
+<h4>My Posts ({{ user_posts.count }})</h4>
+<!-- List of user's posts here -->
+{% for post in user_posts %}
+    <p><a href="{% url 'post_detail' post.pk %}">{{ post.title }}</a></p>
+{% endfor %}
+{% endblock %}

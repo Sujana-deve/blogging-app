@@ -1,0 +1,80 @@
+{% extends 'blog/base.html' %}
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+
+        <!-- Post Title & Author -->
+        <h1>{{ post.title }}</h1>
+        <p class="text-muted">
+            By <strong>{{ post.author.full_name|default:post.author.username }}</strong> 
+            • {{ post.created_at|date:"M d, Y • H:i" }}
+            {% if post.updated_at > post.created_at %}
+                | Updated: {{ post.updated_at|date:"M d, Y • H:i" }}
+            {% endif %}
+        </p>
+
+        <!-- Post Image -->
+        {% if post.image %}
+            <img src="{{ post.image.url }}" class="img-fluid rounded mb-4 shadow-sm" 
+                 style="max-height:500px; width:100%; object-fit:cover;" alt="{{ post.title }}">
+        {% endif %}
+
+        <!-- Like Button -->
+        <form method="post" action="{% url 'post_like' post.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger like-btn fs-4">❤️ Love</button>
+        </form>
+        <span class="fs-4 ms-3">{{ post.likes }} people loved this</span>
+
+        <hr>
+
+        <!-- Post Content -->
+        <div class="post-content mb-5">
+            {{ post.content|linebreaks }}
+        </div>
+
+        <hr>
+
+        <!-- Comments Section -->
+        <h3>💬 Comments ({{ comments.count }})</h3>
+
+        {% for comment in comments %}
+        <div class="border-start border-4 border-primary ps-3 mb-4 bg-light p-3 rounded">
+            <p class="mb-1">{{ comment.content|linebreaks }}</p>
+            <small class="text-muted">
+                {% if comment.author %}
+                    By <strong>{{ comment.author.full_name|default:comment.author.username }}</strong> • 
+                {% endif %}
+                {{ comment.created_at|date:"M d, Y • H:i" }}
+            </small>
+        </div>
+        {% empty %}
+        <p class="text-muted">No comments yet. Be the first to comment!</p>
+        {% endfor %}
+
+        <!-- Add Comment Form -->
+        <h4 class="mt-5">Add your comment</h4>
+        <form method="post" action="{% url 'post_comment' post.pk %}">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button type="submit" class="btn btn-success">Post Comment</button>
+        </form>
+
+        <!-- Edit & Delete Buttons (Only for Author) -->
+        {% if user.is_authenticated and post.author == user %}
+        <div class="mt-5 border-top pt-4">
+            <a href="{% url 'post_edit' post.pk %}" class="btn btn-warning btn-lg">✏️ Edit Post</a>
+            <form method="post" action="{% url 'post_delete' post.pk %}" 
+                  class="d-inline" 
+                  onsubmit="return confirm('Are you sure you want to delete this post?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-lg">🗑️ Delete Post</button>
+            </form>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
